@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubesentinel-console
+  labels:
+    app: kubesentinel-console
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kubesentinel-console
+  template:
+    metadata:
+      labels:
+        app: kubesentinel-console
+    spec:
+      containers:
+        - name: console
+          image: kubesentinel-console:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubesentinel-console
+  labels:
+    app: kubesentinel-console
+spec:
+  type: ClusterIP
+  selector:
+    app: kubesentinel-console
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
